@@ -1,0 +1,10 @@
+{
+  "name": "miniapp-restaurante",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "echo 'Sin paso de compilacion'"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  }
+}

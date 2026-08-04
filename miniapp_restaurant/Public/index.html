@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú Restaurante</title>
+  <style>
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body { background: #f8f9fa; padding: 15px; margin: 0; }
+    header { background: #ff5722; color: white; padding: 15px; text-align: center; font-weight: bold; font-size: 1.2rem; border-radius: 8px; margin-bottom: 15px; }
+    .card { background: white; padding: 15px; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+    .price { color: #ff5722; font-weight: bold; margin-top: 5px; }
+    .btn-add { background: #25d366; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    #status { text-align: center; margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <header>🍔 Menú & Pedidos</header>
+  <div id="status">Cargando menú desde Netlify...</div>
+  <div id="menu"></div>
+
+  <script>
+    async function cargarMenu() {
+      const statusDiv = document.getElementById('status');
+      const menuDiv = document.getElementById('menu');
+
+      try {
+        // Llama a la funcion de Netlify
+        const response = await fetch('/api/get-menu');
+        const data = await response.json();
+
+        if (!data.success) {
+          statusDiv.innerHTML = `<span style="color:red;">❌ Error BD: ${data.error}</span>`;
+          return;
+        }
+
+        statusDiv.style.display = 'none';
+
+        if (data.products.length === 0) {
+          menuDiv.innerHTML = '<p style="text-align:center;">No hay productos disponibles por ahora.</p>';
+          return;
+        }
+
+        data.products.forEach(p => {
+          menuDiv.innerHTML += `
+            <div class="card">
+              <div>
+                <strong>${p.name}</strong>
+                <div style="font-size: 0.85rem; color:#666;">${p.description || ''}</div>
+                <div class="price">S/ ${parseFloat(p.price).toFixed(2)}</div>
+              </div>
+              <button class="btn-add" onclick="pedir('${p.name}', ${p.price})">Pedir</button>
+            </div>
+          `;
+        });
+      } catch (err) {
+        statusDiv.innerHTML = `<span style="color:red;">❌ Error al conectar con el servidor.</span>`;
+      }
+    }
+
+    function pedir(nombre, precio) {
+      const msg = `Hola, quisiera pedir 1x ${nombre} (S/ ${precio.toFixed(2)})`;
+      window.location.href = `https://wa.me/51983644676?text=${encodeURIComponent(msg)}`;
+    }
+
+    cargarMenu();
+  </script>
+</body>
+</html>
